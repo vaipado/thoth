@@ -1,16 +1,11 @@
 const api = require('../services/api');
-
-let cachedStores = null;
+const config = require('../config');
+const { cache } = require('../utils/cache');
 
 exports.getStores = async (req, res) => {
-    try {
-        if (cachedStores) return res.status(200).json(cachedStores);
-
+    const data = await cache.remember('stores', config.cacheTtl.stores, async () => {
         const response = await api.get('/stores');
-        cachedStores = response.data;
-        res.status(200).json(cachedStores);
-    } catch (error) {
-        console.error('Erro ao buscar lojas:', error.message);
-        res.status(500).json({ error: 'Erro interno ao consultar as lojas.' });
-    }
+        return response.data;
+    });
+    res.status(200).json(data);
 };

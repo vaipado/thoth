@@ -1,22 +1,43 @@
 const api = require('../services/api');
+const config = require('../config');
+const HttpError = require('../utils/httpError');
+const { cache } = require('../utils/cache');
+const { sanitize, gamesSearchRules, parseGameId, parseGameIds } = require('../utils/validate');
 
 exports.searchGames = async (req, res) => {
-    try {
-        const response = await api.get('/games', { params: req.query });
-        res.status(200).json(response.data);
-    } catch (error) {
-        console.error('Erro ao buscar jogos:', error.message);
-        res.status(500).json({ error: 'Erro interno ao consultar os jogos.' });
+    // ?ids=1,2,3 devolve vários jogos de uma vez (usado na página de favoritos).
+    if (req.query.ids !== undefined) {
+        const ids = parseGameIds(req.query.ids);
+        const data = await cache.remember(`games:ids:${ids}`, config.cacheTtl.games, async () => {
+            const response = await api.get('/games', { params: { ids } });
+            return response.data;
+        });
+        return res.status(200).json(data);
     }
+
+    const params = sanitize(req.query, gamesSearchRules);
+    if (!params.title && !params.steamAppID) {
+        throw new HttpError(400, 'Informe "title", "steamAppID" ou "ids" para buscar jogos.');
+    }
+
+    const data = await cache.remember(`games:search:${JSON.stringify(params)}`, config.cacheTtl.games, async () => {
+        const response = await api.get('/games', { params });
+        return response.data;
+    });
+    res.status(200).json(data);
 };
 
 exports.getGameById = async (req, res) => {
-    try {
-        const { id } = req.params;
+    const id = parseGameId(req.params.id);
+
+    const data = await cache.remember(`games:id:${id}`, config.cacheTtl.games, async () => {
         const response = await api.get('/games', { params: { id } });
-        res.status(200).json(response.data);
-    } catch (error) {
-        console.error('Erro ao buscar detalhes do jogo:', error.message);
-        res.status(500).json({ error: 'Erro interno ao consultar detalhes do jogo.' });
+        return response.data;
+    });
+
+    // A CheapShark responde [] (e não 404) quando o jogo não existe.
+    if (!data || Array.isArray(data) || !data.info) {
+        throw new HttpError(404, 'Jogo não encontrado.');
     }
+    res.status(200).json(data);
 };
