@@ -1,146 +1,196 @@
-import React, { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import api from '../services/api';
-import { useStores } from '../hooks/useStores';
+import { useMemo } from 'react'
+import { useParams, Link } from 'react-router-dom'
+import api from '../services/api'
+import { useRequest } from '../hooks/useRequest'
+import { useStores } from '../hooks/useStores'
+import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import {
+  dealRedirectUrl,
+  formatPrice,
+  formatUnixDate,
+  gameImageSources,
+  storeIconUrl,
+} from '../utils/format'
+import SafeImage from '../components/SafeImage'
+import FavoriteButton from '../components/FavoriteButton'
+import ErrorState from '../components/ErrorState'
+import EmptyState from '../components/EmptyState'
+import { ArrowLeftIcon, ExternalIcon, SparkIcon } from '../components/Icons'
 
 export default function GameDetails() {
-  const { id } = useParams();
-  const { storesMap } = useStores();
-  const [gameData, setGameData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const { id } = useParams()
+  const { storesMap } = useStores()
 
-  useEffect(() => {
-    const fetchGameDetails = async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        const response = await api.get(`/games/${id}`);
-        setGameData(response.data);
-      } catch (err) {
-        console.error('Erro ao buscar detalhes:', err);
-        setError('Não foi possível carregar os detalhes deste jogo.');
-      } finally {
-        setLoading(false);
-      }
-    };
+  const { data: game, error, loading, reload } = useRequest(
+    async (signal) => (await api.get(`/games/${id}`, { signal })).data,
+    [id]
+  )
 
-    fetchGameDetails();
-  }, [id]);
+  useDocumentTitle(game?.info?.title)
+
+  // Ofertas ordenadas do menor para o maior preço.
+  const deals = useMemo(
+    () => [...(game?.deals ?? [])].sort((a, b) => Number(a.price) - Number(b.price)),
+    [game]
+  )
+
+  const back = (
+    <Link to="/" className="back-link">
+      <ArrowLeftIcon />
+      Voltar para ofertas
+    </Link>
+  )
 
   if (loading) {
     return (
-      <div className="details-page" aria-hidden="true">
-        <div className="skeleton skeleton--hero" />
-        <div className="store-list">
-          {Array.from({ length: 4 }).map((_, index) => (
-            <div key={index} className="skeleton skeleton--row" />
+      <div className="details-page" aria-busy="true" aria-label="Carregando detalhes">
+        {back}
+        <div className="skeleton" style={{ height: 300, borderRadius: 30 }} />
+        <div className="deal-list" style={{ marginTop: 40 }}>
+          {Array.from({ length: 3 }).map((_, index) => (
+            <div key={index} className="skeleton" style={{ height: 110, borderRadius: 14 }} />
           ))}
         </div>
       </div>
-    );
+    )
   }
 
   if (error) {
     return (
       <div className="details-page">
-        <Link to="/" className="back-link">
-          ← Voltar para ofertas
-        </Link>
-        <div className="error-box">{error}</div>
+        {back}
+        <ErrorState message={error} onRetry={reload} />
       </div>
-    );
+    )
   }
 
-  if (!gameData) return null;
-
-  const { info, cheapestPriceEver, deals } = gameData;
-  const formattedLowestPriceDate = cheapestPriceEver?.date
-    ? new Date(cheapestPriceEver.date * 1000).toLocaleDateString('pt-BR', {
-      timeZone: 'UTC',
-    })
-    : null;
+  const { info, cheapestPriceEver } = game
+  const sources = gameImageSources(info.steamAppID, info.thumb)
+  const lowestEver = Number(cheapestPriceEver?.price)
+  const lowestDate = formatUnixDate(cheapestPriceEver?.date)
+  const bestPrice = deals.length ? Number(deals[0].price) : null
+  const maxPrice = deals.length ? Number(deals[deals.length - 1].price) : 0
+  const atHistoricLow = bestPrice != null && Number.isFinite(lowestEver) && bestPrice <= lowestEver
 
   return (
     <div className="details-page">
-      <Link to="/" className="back-link">
-        ← Voltar para ofertas
-      </Link>
+      {back}
 
       <div className="game-hero">
+        {(info.thumb || sources[0]) && (
+          <span
+            className="game-hero__backdrop"
+            style={{ backgroundImage: `url("${info.thumb || sources[0]}")` }}
+            aria-hidden="true"
+          />
+        )}
+
         <div className="game-hero__media">
-          <img src={info.thumb} alt={info.title} className="game-hero__img" />
+          <SafeImage sources={sources} alt={info.title} className="game-hero__img" eager />
         </div>
+
         <div className="game-hero__info">
           <h1 className="game-hero__title">{info.title}</h1>
-          {cheapestPriceEver?.price != null && (
-            <p className="game-hero__lowest">
-              Menor preço histórico registrado:{' '}
-              <strong className="game-hero__price">
-                US$ {cheapestPriceEver.price}
-              </strong>
-              {formattedLowestPriceDate && (
-                <span className="game-hero__date">
-                  {' '}em {formattedLowestPriceDate}
-                </span>
-              )}
-            </p>
-          )}
+
+          <div className="price-tiles">
+            {bestPrice != null && (
+              <div className="price-tile price-tile--now">
+                <small>Melhor preço agora</small>
+                <strong>{formatPrice(bestPrice)}</strong>
+                {atHistoricLow && (
+                  <span className="seal seal--inline">
+                    <SparkIcon width="12" height="12" />
+                    Menor preço histórico!
+                  </span>
+                )}
+              </div>
+            )}
+
+            {Number.isFinite(lowestEver) && (
+              <div className="price-tile price-tile--ever">
+                <small>Menor preço histórico registrado</small>
+                <strong>{formatPrice(lowestEver)}</strong>
+                {lowestDate && <span>em {lowestDate}</span>}
+              </div>
+            )}
+          </div>
+
+          <div className="game-hero__actions">
+            <FavoriteButton gameID={id} title={info.title} variant="hero" />
+            {info.steamAppID && (
+              <a
+                className="btn btn--secondary btn--sm"
+                href={`https://store.steampowered.com/app/${encodeURIComponent(info.steamAppID)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Ver na Steam
+                <ExternalIcon />
+              </a>
+            )}
+          </div>
         </div>
       </div>
 
-      <h2 className="section-title">Comparação de Preços Atuais</h2>
-      <p className="section-note">
-        Valores em dólares americanos (US$) de lojas internacionais — não refletem preços regionais do Brasil.
-      </p>
-      <div className="store-list">
-        {deals.map((deal) => {
-          const store = storesMap[deal.storeID];
-          const savings = Number(deal.savings);
-
-          return (
-            <div key={deal.dealID} className="store-row">
-              <div className="store-row__left">
-                {store && (
-                  <img
-                    src={`https://www.cheapshark.com${store.images.icon}`}
-                    alt={store.storeName}
-                    className="store-row__icon"
-                  />
-                )}
-                <div>
-                  <strong className="store-row__name">
-                    {store ? store.storeName : `Loja ID: ${deal.storeID}`}
-                  </strong>
-                  <p className="store-row__savings">
-                    Desconto: {Math.round(savings)}%
-                  </p>
-                </div>
-              </div>
-
-              <div className="store-row__right">
-                <div className="store-row__prices">
-                  {savings > 0 && (
-                    <span className="store-row__old-price">
-                      US$ {deal.retailPrice}
-                    </span>
-                  )}
-                  <strong className="store-row__price">US$ {deal.price}</strong>
-                </div>
-
-                <a
-                  href={`https://www.cheapshark.com/redirect?dealID=${deal.dealID}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn--primary btn--sm"
-                >
-                  Ir para Loja
-                </a>
-              </div>
-            </div>
-          );
-        })}
+      <div className="section-head">
+        <h2 className="section-title">Comparação de Preços Atuais</h2>
+        <p className="section-note">
+          Valores em dólares americanos (US$) de lojas internacionais — não refletem preços regionais do Brasil. A
+          barra mostra o preço de cada loja em relação à mais cara.
+        </p>
       </div>
+
+      {deals.length === 0 ? (
+        <EmptyState title="Sem ofertas ativas">Nenhuma loja tem este jogo em oferta no momento.</EmptyState>
+      ) : (
+        <ul className="deal-list">
+          {deals.map((deal, index) => {
+            const store = storesMap[deal.storeID]
+            const savings = Number(deal.savings)
+            const icon = storeIconUrl(store)
+            const isBest = index === 0
+            const width = maxPrice > 0 ? Math.max(6, (Number(deal.price) / maxPrice) * 100) : 100
+
+            return (
+              <li key={deal.dealID} className="deal-wrap">
+                <div className={`deal${isBest ? ' deal--best' : ''}`}>
+                  <div className="deal__main">
+                    <div className="deal__store">
+                      {icon && <img src={icon} alt="" className="deal__icon" loading="lazy" />}
+                      <div>
+                        <strong className="deal__name">
+                          {store ? store.storeName : `Loja ID: ${deal.storeID}`}
+                          {isBest && deals.length > 1 && <span className="tag-best">Melhor preço</span>}
+                        </strong>
+                        <p className="deal__discount">Desconto: {Math.round(savings)}%</p>
+                      </div>
+                    </div>
+                    <div className="deal__bar" aria-hidden="true">
+                      <span style={{ '--w': `${width}%` }} />
+                    </div>
+                  </div>
+
+                  <div className="deal__stub">
+                    <div className="deal__prices">
+                      <strong className="deal__price">{formatPrice(deal.price)}</strong>
+                      {savings > 0 && <span className="deal__old">{formatPrice(deal.retailPrice)}</span>}
+                    </div>
+                    <a
+                      href={dealRedirectUrl(deal.dealID)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn--ink btn--sm"
+                    >
+                      Ir para Loja
+                      <ExternalIcon />
+                    </a>
+                  </div>
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      )}
     </div>
-  );
+  )
 }
