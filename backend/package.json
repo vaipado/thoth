@@ -1,7 +1,7 @@
 {
-  "name": "backend",
+  "name": "thoth-backend",
   "version": "1.0.0",
-  "description": "API proxy/cache para o Game Deal Tracker (CheapShark)",
+  "description": "API proxy/cache para o Thoth (CheapShark)",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",

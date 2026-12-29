@@ -12,14 +12,25 @@ const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
 
+if (config.trustProxy) {
+    app.set('trust proxy', config.trustProxy);
+}
+
 app.use(helmet());
 app.use(
     cors({
-        origin: config.corsOrigins.length ? config.corsOrigins : true,
+        origin: config.corsOrigins.length
+            ? config.corsOrigins
+            : config.isProduction
+              ? false
+              : true,
         exposedHeaders: ['X-Total-Pages'],
     })
 );
 app.use(express.json({ limit: '10kb' }));
+
+// Fora do rate limit: health checks da hospedagem não consomem cota nem recebem 429.
+app.use('/api/health', healthRoutes);
 
 app.use(
     '/api',
@@ -32,7 +43,6 @@ app.use(
     })
 );
 
-app.use('/api/health', healthRoutes);
 app.use('/api/deals', dealsRoutes);
 app.use('/api/games', gamesRoutes);
 app.use('/api/stores', storesRoutes);

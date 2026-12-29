@@ -6,12 +6,19 @@ const toList = (value) =>
         .map((item) => item.trim())
         .filter(Boolean);
 
+const parseTrustProxy = (value) => {
+    const parsed = Number.parseInt(value, 10);
+    return parsed > 0 ? parsed : 0;
+};
+
 module.exports = {
     port: Number(process.env.PORT) || 5000,
-    // Origens permitidas no CORS. Vazio = libera qualquer origem (apenas para desenvolvimento).
+    isProduction: process.env.NODE_ENV === 'production',
+    trustProxy: parseTrustProxy(process.env.TRUST_PROXY),
+    // Origens permitidas no CORS. Vazio libera em dev e bloqueia em produção.
     corsOrigins: toList(process.env.CORS_ORIGINS),
     // A CheapShark pede um User-Agent identificável. Configure no .env (não versionado).
-    userAgent: process.env.USER_AGENT || 'gameDealTracker/1.0',
+    userAgent: process.env.USER_AGENT || 'Thoth/1.0',
     upstreamTimeoutMs: Number(process.env.UPSTREAM_TIMEOUT_MS) || 10000,
     rateLimit: {
         windowMs: 60 * 1000,

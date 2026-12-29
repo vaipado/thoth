@@ -25,7 +25,12 @@ const CHEAPSHARK_REDIRECT = 'https://www.cheapshark.com/redirect';
 function isStoreUrl(value) {
     try {
         const url = new URL(value);
-        return ['http:', 'https:'].includes(url.protocol) && !url.hostname.endsWith('cheapshark.com');
+        const host = url.hostname.toLowerCase();
+        return (
+            ['http:', 'https:'].includes(url.protocol) &&
+            host !== 'cheapshark.com' &&
+            !host.endsWith('.cheapshark.com')
+        );
     } catch {
         return false;
     }

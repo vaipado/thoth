@@ -20,7 +20,7 @@ class TTLCache {
     }
 
     set(key, value, ttlMs) {
-        if (this.store.size >= this.maxEntries) {
+        if (!this.store.has(key) && this.store.size >= this.maxEntries) {
             // Map preserva ordem de inserção: remove a entrada mais antiga.
             this.store.delete(this.store.keys().next().value);
         }

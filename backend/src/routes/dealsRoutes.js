@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const dealsController = require('../controllers/dealsController.js');
+const dealsController = require('../controllers/dealsController');
 
 router.get('/', dealsController.getDeals);
 // Leva o usuário direto à página da oferta na loja (resolve o redirect da CheapShark).
