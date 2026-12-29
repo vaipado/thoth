@@ -41,7 +41,8 @@ export function dealRedirectUrl(dealID) {
 export function gameToCard(gameID, game) {
   const best = [...(game.deals || [])].sort((a, b) => Number(a.price) - Number(b.price))[0];
   if (!best) return null;
-  const lowest = Number(game.cheapestPriceEver?.price);
+  const rawLowest = game.cheapestPriceEver?.price;
+  const lowest = rawLowest != null && rawLowest !== '' ? Number(rawLowest) : NaN;
 
   return {
     gameID,

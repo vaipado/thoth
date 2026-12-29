@@ -66,7 +66,8 @@ export default function GameDetails() {
 
   const { info, cheapestPriceEver } = game
   const sources = gameImageSources(info.steamAppID, info.thumb)
-  const lowestEver = Number(cheapestPriceEver?.price)
+  const rawLowestEver = cheapestPriceEver?.price
+  const lowestEver = rawLowestEver != null && rawLowestEver !== '' ? Number(rawLowestEver) : NaN
   const lowestDate = formatUnixDate(cheapestPriceEver?.date)
   const bestPrice = deals.length ? Number(deals[0].price) : null
   const maxPrice = deals.length ? Number(deals[deals.length - 1].price) : 0

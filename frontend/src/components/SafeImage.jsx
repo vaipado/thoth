@@ -30,7 +30,7 @@ export default function SafeImage({ sources = [], alt, className, eager = false 
   if (!src) {
     return (
       <div className="img-fallback" role="img" aria-label={alt}>
-        {initials(alt) || '🎮'}
+        {initials(alt)}
       </div>
     )
   }

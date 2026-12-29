@@ -14,15 +14,15 @@ const MAX_IDS_PER_REQUEST = 25
 
 export default function Favorites() {
   useDocumentTitle('Favoritos')
-  const { favorites } = useFavorites()
+  const { favorites, toggleFavorite } = useFavorites()
   const { storesMap } = useStores()
 
-  // Os dados são buscados sempre que a lista de IDs mudar; remover um favorito
-  // some da tela imediatamente (filtrado abaixo) sem esperar nova requisição.
+  // Remove um favorito da tela na hora usando os dados já carregados.
   const key = [...favorites].sort().join(',')
   const { data, error, loading, reload } = useRequest(
     async (signal) => {
       const ids = key ? key.split(',') : []
+      if (ids.length === 0) return null
       const chunks = []
       for (let i = 0; i < ids.length; i += MAX_IDS_PER_REQUEST) {
         chunks.push(ids.slice(i, i + MAX_IDS_PER_REQUEST))
@@ -36,6 +36,25 @@ export default function Favorites() {
   )
 
   const cards = favorites.map((id) => (data?.[id] ? gameToCard(id, data[id]) : null)).filter(Boolean)
+  const cardIds = new Set(cards.map((card) => card.gameID))
+  const unavailableIds = !loading && !error && data
+    ? favorites.filter((id) => !cardIds.has(id))
+    : []
+
+  const renderUnavailableButtons = () => (
+    <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
+      {unavailableIds.map((id) => (
+        <button
+          key={id}
+          type="button"
+          className="btn btn--secondary btn--sm"
+          onClick={() => toggleFavorite(id)}
+        >
+          Remover {data?.[id]?.info?.title || `jogo #${id}`}
+        </button>
+      ))}
+    </div>
+  )
 
   return (
     <section>
@@ -59,18 +78,43 @@ export default function Favorites() {
           </EmptyState>
         ) : error ? (
           <ErrorState message={error} onRetry={reload} />
-        ) : loading ? (
+        ) : loading && !data ? (
           <div className="deals-grid" aria-busy="true">
             {favorites.slice(0, 8).map((id) => (
               <GameCardSkeleton key={id} />
             ))}
           </div>
+        ) : cards.length === 0 ? (
+          <EmptyState
+            title="Sem ofertas ativas nos favoritos"
+            action={
+              <div style={{ display: 'grid', justifyItems: 'center', gap: 12 }}>
+                {unavailableIds.length > 0 && renderUnavailableButtons()}
+                <Link to="/" className="btn btn--primary btn--sm">
+                  Explorar ofertas
+                </Link>
+              </div>
+            }
+          >
+            Nenhum dos jogos salvos tem oferta ativa na CheapShark no momento.
+          </EmptyState>
         ) : (
-          <div className="deals-grid">
-            {cards.map((deal) => (
-              <GameCard key={deal.gameID} deal={deal} store={storesMap[deal.storeID]} />
-            ))}
-          </div>
+          <>
+            <div className="deals-grid">
+              {cards.map((deal) => (
+                <GameCard key={deal.gameID} deal={deal} store={storesMap[deal.storeID]} />
+              ))}
+            </div>
+
+            {unavailableIds.length > 0 && (
+              <div style={{ marginTop: 24, display: 'grid', justifyItems: 'start', gap: 10 }}>
+                <p className="page-lead">
+                  {unavailableIds.length} favorito(s) sem oferta ativa no momento:
+                </p>
+                {renderUnavailableButtons()}
+              </div>
+            )}
+          </>
         )}
       </div>
     </section>

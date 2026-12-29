@@ -138,13 +138,15 @@ export default function Home() {
         </div>
       )}
 
-      <FilterBar
-        filters={filters}
-        stores={stores}
-        onFilterChange={handleFilterChange}
-        onReset={handleReset}
-        hasActiveFilters={hasActiveFilters}
-      />
+      {!q && (
+        <FilterBar
+          filters={filters}
+          stores={stores}
+          onFilterChange={handleFilterChange}
+          onReset={handleReset}
+          hasActiveFilters={hasActiveFilters}
+        />
+      )}
 
       {q && (
         <div className="search-banner">
