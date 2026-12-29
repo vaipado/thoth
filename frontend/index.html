@@ -1,23 +1,27 @@
 <!doctype html>
 <html lang="pt-BR">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Compare preços de jogos em dezenas de lojas, veja descontos em tempo real e acompanhe seus favoritos." />
-    <meta name="theme-color" content="#0b0e22" />
-    <script>
-      // Aplica o tema salvo (ou o do sistema) antes da primeira pintura, evitando "flash".
-      try {
-        var t = localStorage.getItem('gdt:theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-        document.documentElement.dataset.theme = t;
-        if (t === 'light') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#eef0fb');
-      } catch (e) {}
-    </script>
-    <title>Game Deal Tracker</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+
+<head>
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon2.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description"
+    content="Compare preços de jogos em dezenas de lojas, veja descontos em tempo real e acompanhe seus favoritos." />
+  <meta name="theme-color" content="#0b0e22" />
+  <script>
+    try {
+      var t = localStorage.getItem('thoth:theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      document.documentElement.dataset.theme = t;
+      if (t === 'light') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#eef0fb');
+    } catch (e) { }
+  </script>
+  <title>Thoth</title>
+</head>
+
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+
 </html>

@@ -17,7 +17,7 @@ function Navbar() {
       <div className="navbar__inner">
         <Link to="/" className="brand">
           <BrandMark />
-          <span>Game Deal Tracker</span>
+          <span>Thoth</span>
         </Link>
 
         <nav className="navbar__nav" aria-label="Principal">

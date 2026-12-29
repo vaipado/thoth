@@ -1,8 +1,7 @@
 import { useCallback, useState } from 'react'
 
-const STORAGE_KEY = 'gdt:theme'
+const STORAGE_KEY = 'thoth:theme'
 
-// O tema inicial é aplicado por um script no index.html (antes da pintura, sem "flash").
 export function useTheme() {
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || 'dark')
 

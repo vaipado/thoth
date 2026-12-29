@@ -72,14 +72,10 @@ export const ArrowLeftIcon = (props) => (
   </svg>
 )
 
-/** Marca do app: uma etiqueta de preço com furo e barbante. */
+/** Marca do app: ícone do Thoth. */
 export function BrandMark({ className = 'brand__mark' }) {
   return (
-    <svg className={className} viewBox="0 0 40 40" aria-hidden="true">
-      <path d="M20 3c-2 0-3.6 1-4.4 2.6L9.4 17.8c-.6 1.2-.4 2.6.6 3.5l9.5 9.9c1.4 1.5 3.8 1.5 5.2 0l8.5-8.9c1.4-1.5 1.4-3.8 0-5.2L23.2 4.2C22.4 3.4 21.4 3 20 3Z" fill="#ffd23f" transform="rotate(-18 20 20)" />
-      <circle cx="19" cy="12.5" r="2.6" fill="#1b1535" />
-      <path d="M14.5 21.5h9M14.5 26h5.5" stroke="#1b1535" strokeWidth="2.4" strokeLinecap="round" />
-    </svg>
+    <img src="/favicon2.png" alt="" className={className} width="34" height="34" />
   )
 }
 

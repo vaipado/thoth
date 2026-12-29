@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-const STORAGE_KEY = 'gdt:favorites';
+const STORAGE_KEY = 'thoth:favorites';
 const listeners = new Set();
 
 function read() {

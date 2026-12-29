@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-const BASE = 'Game Deal Tracker';
+const BASE = 'Thoth';
 
 export function useDocumentTitle(title) {
   useEffect(() => {

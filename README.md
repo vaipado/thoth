@@ -1,4 +1,4 @@
-# Game Deal Tracker
+# Thoth
 
 Buscador e comparador de preços de jogos em tempo real. Mostra as melhores ofertas de dezenas de lojas, compara preços por jogo, destaca quando um jogo está no **menor preço histórico** e permite salvar **favoritos**. Os dados vêm da [API da CheapShark](https://apidocs.cheapshark.com/).
 
@@ -21,7 +21,7 @@ Buscador e comparador de preços de jogos em tempo real. Mostra as melhores ofer
 | Camada   | Tecnologias |
 |----------|-------------|
 | Frontend | React 19, React Router 7, Vite, Axios |
-| Backend  | Node.js (≥ 20), Express 5, Axios, Helmet, express-rate-limit |
+| Backend  | Node.js (≥ 22), Express 5, Axios, Helmet, express-rate-limit |
 
 O backend funciona como **proxy com cache** da CheapShark: valida os parâmetros, guarda respostas em memória (ofertas e jogos por 5 min, lojas por 24 h), limita requisições por IP e traduz falhas da API externa em erros HTTP claros (429, 502, 504).
 
