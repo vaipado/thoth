@@ -7,7 +7,7 @@ import NotFound from './pages/NotFound.jsx'
 import SearchBar from './components/SearchBar.jsx'
 import FilterBar from './components/FilterBar.jsx'
 import { LiquidButton } from './components/LiquidButton.jsx'
-import { HeartIcon, MoonIcon, SearchIcon, SunIcon } from './components/Icons'
+import { HeartIcon, MoonIcon, SunIcon } from './components/Icons'
 import { useFavorites } from './hooks/useFavorites'
 import { useStores } from './hooks/useStores'
 import { useTheme } from './hooks/useTheme'
@@ -42,14 +42,10 @@ function Navbar() {
   const location = useLocation()
   const [params, setParams] = useSearchParams()
 
-  const [searchOpen, setSearchOpen] = useState(false)
-  const [searchSession, setSearchSession] = useState(0)
   const [filterOpen, setFilterOpen] = useState(false)
 
   const headerRef = useRef(null)
-  const searchBtnRef = useRef(null)
   const filterBtnRef = useRef(null)
-  const searchInputRef = useRef(null)
 
   const isHome = location.pathname === '/'
   const onFavorites = location.pathname === '/favorites'
@@ -72,67 +68,40 @@ function Navbar() {
   const showFilterBtn = isHome && !q
   const isFilterOpen = filterOpen && showFilterBtn
 
-  // Foca o campo automaticamente quando a aba de busca desliza para abrir.
+  // Fecha o popover de filtros ao clicar fora do header ou pressionar Esc.
   useEffect(() => {
-    if (!searchOpen) return
-    const timer = window.setTimeout(() => {
-      searchInputRef.current?.focus({ preventScroll: true })
-    }, 90)
-    return () => window.clearTimeout(timer)
-  }, [searchOpen, searchSession])
-
-  // Fecha busca e filtros ao clicar fora do header ou pressionar Esc.
-  useEffect(() => {
-    if (!searchOpen && !isFilterOpen) return
+    if (!isFilterOpen) return
 
     const handlePointerDown = (event) => {
       if (headerRef.current && !headerRef.current.contains(event.target)) {
-        setSearchOpen(false)
         setFilterOpen(false)
       }
     }
 
     const handleKeyDown = (event) => {
       if (event.key !== 'Escape') return
-      if (searchOpen) {
-        setSearchOpen(false)
-        searchBtnRef.current?.focus()
-      }
-      if (isFilterOpen) {
-        setFilterOpen(false)
-        filterBtnRef.current?.focus()
-      }
+      setFilterOpen(false)
+      filterBtnRef.current?.focus()
     }
 
-    document.addEventListener('mousedown', handlePointerDown)
+    document.addEventListener('pointerdown', handlePointerDown)
     document.addEventListener('keydown', handleKeyDown)
     return () => {
-      document.removeEventListener('mousedown', handlePointerDown)
+      document.removeEventListener('pointerdown', handlePointerDown)
       document.removeEventListener('keydown', handleKeyDown)
     }
-  }, [searchOpen, isFilterOpen])
+  }, [isFilterOpen])
 
   const closeAll = () => {
-    setSearchOpen(false)
     setFilterOpen(false)
-  }
-
-  const handleToggleSearch = () => {
-    setFilterOpen(false)
-    setSearchOpen((prev) => {
-      const next = !prev
-      if (next) setSearchSession((s) => s + 1)
-      return next
-    })
   }
 
   const handleToggleFilter = () => {
-    setSearchOpen(false)
     setFilterOpen((prev) => !prev)
   }
 
   const handleSearch = (term) => {
-    setSearchOpen(false)
+    setFilterOpen(false)
     if (!term) {
       navigate('/')
       return
@@ -155,7 +124,7 @@ function Navbar() {
   }
 
   return (
-    <header ref={headerRef} className={`navbar${searchOpen ? ' is-search-open' : ''}`}>
+    <header ref={headerRef} className="navbar">
       <div className="navbar__inner">
         <Link to="/" className="brand" aria-label="Thoth — Início" onClick={closeAll}>
           <span className="brand__name">Thoth</span>
@@ -164,17 +133,11 @@ function Navbar() {
         </Link>
 
         <div className="navbar__actions">
-          <LiquidButton
-            ref={searchBtnRef}
-            className={`nav-circle${searchOpen || q ? ' is-active' : ''}`}
-            onClick={handleToggleSearch}
-            aria-expanded={searchOpen}
-            aria-controls="nav-search-drawer"
-            aria-label={searchOpen ? 'Fechar busca' : 'Buscar jogo'}
-            title={searchOpen ? 'Fechar busca' : 'Buscar jogo'}
-          >
-            <SearchIcon width="17" height="17" />
-          </LiquidButton>
+          <SearchBar
+            initialValue={q}
+            onSearch={handleSearch}
+            onOpen={() => setFilterOpen(false)}
+          />
 
           {showFilterBtn && (
             <div className="filter-anchor">
@@ -241,27 +204,6 @@ function Navbar() {
           >
             {theme === 'dark' ? <SunIcon width="17" height="17" /> : <MoonIcon width="17" height="17" />}
           </LiquidButton>
-        </div>
-      </div>
-
-      <div
-        id="nav-search-drawer"
-        className={`nav-search-drawer${searchOpen ? ' is-open' : ''}`}
-        inert={!searchOpen}
-      >
-        <div className="nav-search-drawer__inner">
-          <div className="nav-search-drawer__body">
-            <SearchBar
-              key={`${q}-${searchSession}`}
-              initialValue={q}
-              inputRef={searchInputRef}
-              onSearch={handleSearch}
-              onClose={() => {
-                setSearchOpen(false)
-                searchBtnRef.current?.focus()
-              }}
-            />
-          </div>
         </div>
       </div>
     </header>

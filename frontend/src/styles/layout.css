@@ -390,3 +390,8 @@
   object-fit: contain;
   user-select: none;
 }
+
+.navbar__inner {
+  position: relative;
+  /* mantenha o restante das propriedades atuais */
+}

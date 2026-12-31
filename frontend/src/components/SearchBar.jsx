@@ -1,103 +1,149 @@
-import { useRef, useState } from 'react'
-import { LiquidButton } from './LiquidButton'
+import { useEffect, useRef, useState } from 'react'
+import { CloseIcon, SearchIcon } from './Icons'
 
-function MagnifierIcon({ className }) {
-  return (
-    <svg
-      className={className}
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <circle cx="11" cy="11" r="7" />
-      <line x1="20" y1="20" x2="16.2" y2="16.2" />
-    </svg>
-  )
-}
+export default function SearchBar({
+  initialValue = '',
+  onSearch,
+  onOpen,
+  placeholder = 'Buscar jogos na Steam, GOG, Nuuvem...',
+  disabled = false,
+}) {
+  const [open, setOpen] = useState(false)
+  const [query, setQuery] = useState(initialValue)
 
-function CloseIcon() {
-  return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <line x1="18" y1="6" x2="6" y2="18" />
-      <line x1="6" y1="6" x2="18" y2="18" />
-    </svg>
-  )
-}
+  const containerRef = useRef(null)
+  const inputRef = useRef(null)
+  const toggleRef = useRef(null)
 
-export default function SearchBar({ initialValue = '', onSearch, onClose, inputRef }) {
-  const [value, setValue] = useState(initialValue)
-  const localRef = useRef(null)
-  const resolvedRef = inputRef ?? localRef
+  useEffect(() => {
+    setQuery(initialValue)
+  }, [initialValue])
 
-  const handleSubmit = (e) => {
-    e.preventDefault()
-    onSearch(value.trim())
+  useEffect(() => {
+    if (!open) return
+
+    const frame = requestAnimationFrame(() => {
+      inputRef.current?.focus({ preventScroll: true })
+    })
+
+    const handlePointerDown = (event) => {
+      if (containerRef.current && !containerRef.current.contains(event.target)) {
+        setOpen(false)
+        setQuery(initialValue)
+      }
+    }
+
+    document.addEventListener('pointerdown', handlePointerDown)
+    return () => {
+      cancelAnimationFrame(frame)
+      document.removeEventListener('pointerdown', handlePointerDown)
+    }
+  }, [open, initialValue])
+
+  const openSearch = () => {
+    if (disabled) return
+    onOpen?.()
+    setOpen(true)
   }
 
-  const handleClear = () => {
-    setValue('')
-    resolvedRef.current?.focus()
+  const closeSearch = (restoreFocus = false) => {
+    setOpen(false)
+    setQuery(initialValue)
+    if (restoreFocus) toggleRef.current?.focus()
   }
 
+  const submitSearch = () => {
+    const trimmed = query.trim()
+    if (!trimmed) {
+      inputRef.current?.focus({ preventScroll: true })
+      return
+    }
+    onSearch?.(trimmed)
+    setOpen(false)
+  }
+
+  const handleToggleClick = () => {
+    if (!open) {
+      openSearch()
+      return
+    }
+    submitSearch()
+  }
+
+  const handleSubmit = (event) => {
+    event.preventDefault()
+    if (!open) {
+      openSearch()
+      return
+    }
+    submitSearch()
+  }
+
+  const handleClearOrClose = () => {
+    if (query) {
+      setQuery('')
+      inputRef.current?.focus({ preventScroll: true })
+      return
+    }
+    closeSearch(true)
+  }
+
+  const handleKeyDown = (event) => {
+    if (event.key === 'Escape' && open) {
+      event.stopPropagation()
+      closeSearch(true)
+    }
+  }
+
+  const hasQuery = Boolean(initialValue)
+
   return (
-    <div className="search-drawer__row">
-      <form className="search-bar" role="search" onSubmit={handleSubmit}>
-        <div className="search-bar__field">
-          <MagnifierIcon className="search-bar__icon" />
-          <input
-            ref={resolvedRef}
-            id="nav-search-input"
-            type="search"
-            className="search-bar__input"
-            placeholder="Buscar jogo pelo título..."
-            aria-label="Buscar jogo pelo título"
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            autoComplete="off"
-          />
-          {value && (
-            <LiquidButton
-              className="search-bar__clear"
-              onClick={handleClear}
-              aria-label="Limpar texto da busca"
-            >
-              <CloseIcon />
-            </LiquidButton>
-          )}
-        </div>
+    <form
+      ref={containerRef}
+      className={`search-expand${open ? ' is-open' : ''}${hasQuery && !open ? ' is-active' : ''}`}
+      role="search"
+      onSubmit={handleSubmit}
+      onKeyDown={handleKeyDown}
+    >
+      <button
+        ref={toggleRef}
+        type="button"
+        className="search-expand__toggle"
+        aria-label={open ? 'Executar pesquisa' : hasQuery ? `Editar busca: ${initialValue}` : 'Buscar jogo'}
+        title={open ? 'Buscar' : 'Buscar jogo'}
+        aria-expanded={open}
+        aria-controls="nav-search-input"
+        disabled={disabled}
+        onClick={handleToggleClick}
+      >
+        <SearchIcon width="17" height="17" />
+      </button>
 
-        <LiquidButton type="submit" className="btn btn--primary btn--sm">
-          <MagnifierIcon />
-          <span className="btn__label">Pesquisar</span>
-        </LiquidButton>
-      </form>
+      <input
+        ref={inputRef}
+        id="nav-search-input"
+        type="search"
+        className="search-expand__input"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        placeholder={placeholder}
+        aria-label="Buscar jogos"
+        aria-hidden={!open}
+        tabIndex={open ? 0 : -1}
+        disabled={disabled}
+      />
 
-      {onClose && (
-        <LiquidButton
-          className="search-drawer__close"
-          onClick={onClose}
-          aria-label="Fechar busca"
-          title="Fechar (Esc)"
-        >
-          <CloseIcon />
-        </LiquidButton>
-      )}
-    </div>
+      <button
+        type="button"
+        className="search-expand__clear"
+        aria-label={query ? 'Limpar pesquisa' : 'Fechar pesquisa'}
+        title={query ? 'Limpar' : 'Fechar (Esc)'}
+        aria-hidden={!open}
+        tabIndex={open ? 0 : -1}
+        onClick={handleClearOrClose}
+      >
+        <CloseIcon width="14" height="14" />
+      </button>
+    </form>
   )
 }
