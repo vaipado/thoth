@@ -46,7 +46,8 @@
 .deal-card__media {
   position: relative;
   display: block;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 460 / 215;
+  /* mesma proporção da capa da Steam */
   overflow: hidden;
   background: var(--bg);
 }
@@ -317,9 +318,11 @@
   0% {
     transform: scale(0.5);
   }
+
   60% {
     transform: scale(1.3);
   }
+
   100% {
     transform: scale(1);
   }
@@ -364,6 +367,7 @@
   from {
     background-position: 200% 0;
   }
+
   to {
     background-position: -200% 0;
   }
@@ -377,7 +381,8 @@
 }
 
 .skeleton--media {
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 460 / 215;
+  /* mesma proporção da capa da Steam */
   border-radius: 0;
 }
 
@@ -428,4 +433,12 @@
     flex-direction: column;
     gap: 4px;
   }
+}
+
+/* ----- Card inteiro clicável ----- */
+.deal-card__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2; /* acima da imagem (1) e abaixo do coração (5) */
 }
