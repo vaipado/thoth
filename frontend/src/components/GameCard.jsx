@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import SafeImage from './SafeImage'
 import FavoriteButton from './FavoriteButton'
+import { Card3D } from './Card3D'
 import { formatPrice, gameImageSources, storeIconUrl } from '../utils/format'
 
 function getScoreClass(score) {
@@ -27,7 +28,14 @@ export default function GameCard({ deal, store, eager = false }) {
   const storeLabel = store?.storeName || (deal.storeID ? `Loja ${deal.storeID}` : 'Comparar lojas')
 
   return (
-    <article className={`deal-card${deal.isHistoricLow ? ' deal-card--historic' : ''}`}>
+    <Card3D
+      as="article"
+      className={`deal-card${deal.isHistoricLow ? ' deal-card--historic' : ''}`}
+      maxTilt={8}
+      lift={6}
+      scale={1.02}
+      glareStrength={0.08}
+    >
       <div className="deal-card__media-wrap">
         <Link to={`/game/${deal.gameID}`} className="deal-card__media" tabIndex={-1} aria-hidden="true">
           <SafeImage
@@ -103,6 +111,6 @@ export default function GameCard({ deal, store, eager = false }) {
           )}
         </div>
       </div>
-    </article>
+    </Card3D>
   )
 }
