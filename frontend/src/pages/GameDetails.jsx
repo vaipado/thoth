@@ -11,6 +11,7 @@ import {
   gameImageSources,
   storeIconUrl,
 } from '../utils/format'
+import { LiquidButton } from '../components/LiquidButton'
 import SafeImage from '../components/SafeImage'
 import FavoriteButton from '../components/FavoriteButton'
 import ErrorState from '../components/ErrorState'
@@ -45,10 +46,10 @@ export default function GameDetails() {
     return (
       <div className="details-page" aria-busy="true" aria-label="Carregando detalhes">
         {back}
-        <div className="skeleton" style={{ height: 300, borderRadius: 30 }} />
-        <div className="deal-list" style={{ marginTop: 40 }}>
+        <div className="skeleton" style={{ height: 280, borderRadius: 16 }} />
+        <div className="deal-list" style={{ marginTop: 32 }}>
           {Array.from({ length: 3 }).map((_, index) => (
-            <div key={index} className="skeleton" style={{ height: 110, borderRadius: 14 }} />
+            <div key={index} className="skeleton" style={{ height: 88, borderRadius: 12 }} />
           ))}
         </div>
       </div>
@@ -99,9 +100,9 @@ export default function GameDetails() {
                 <small>Melhor preço agora</small>
                 <strong>{formatPrice(bestPrice)}</strong>
                 {atHistoricLow && (
-                  <span className="seal seal--inline">
+                  <span className="historic-seal">
                     <SparkIcon width="12" height="12" />
-                    Menor preço histórico!
+                    Menor preço histórico
                   </span>
                 )}
               </div>
@@ -109,9 +110,9 @@ export default function GameDetails() {
 
             {Number.isFinite(lowestEver) && (
               <div className="price-tile price-tile--ever">
-                <small>Menor preço histórico registrado</small>
+                <small>Menor preço histórico</small>
                 <strong>{formatPrice(lowestEver)}</strong>
-                {lowestDate && <span>em {lowestDate}</span>}
+                {lowestDate && <span>registrado em {lowestDate}</span>}
               </div>
             )}
           </div>
@@ -119,7 +120,8 @@ export default function GameDetails() {
           <div className="game-hero__actions">
             <FavoriteButton gameID={id} title={info.title} variant="hero" />
             {info.steamAppID && (
-              <a
+              <LiquidButton
+                as="a"
                 className="btn btn--secondary btn--sm"
                 href={`https://store.steampowered.com/app/${encodeURIComponent(info.steamAppID)}`}
                 target="_blank"
@@ -127,17 +129,17 @@ export default function GameDetails() {
               >
                 Ver na Steam
                 <ExternalIcon />
-              </a>
+              </LiquidButton>
             )}
           </div>
         </div>
       </div>
 
       <div className="section-head">
-        <h2 className="section-title">Comparação de Preços Atuais</h2>
+        <h2 className="deals-section__title">Comparação de preços atuais</h2>
         <p className="section-note">
-          Valores em dólares americanos (US$) de lojas internacionais — não refletem preços regionais do Brasil. A
-          barra mostra o preço de cada loja em relação à mais cara.
+          Valores em dólares americanos (US$) de lojas internacionais — não refletem preços regionais do Brasil.
+          A barra compara o preço de cada loja com a oferta mais cara.
         </p>
       </div>
 
@@ -153,39 +155,40 @@ export default function GameDetails() {
             const width = maxPrice > 0 ? Math.max(6, (Number(deal.price) / maxPrice) * 100) : 100
 
             return (
-              <li key={deal.dealID} className="deal-wrap">
-                <div className={`deal${isBest ? ' deal--best' : ''}`}>
-                  <div className="deal__main">
-                    <div className="deal__store">
-                      {icon && <img src={icon} alt="" className="deal__icon" loading="lazy" />}
-                      <div>
-                        <strong className="deal__name">
-                          {store ? store.storeName : `Loja ID: ${deal.storeID}`}
-                          {isBest && deals.length > 1 && <span className="tag-best">Melhor preço</span>}
-                        </strong>
-                        <p className="deal__discount">Desconto: {Math.round(savings)}%</p>
-                      </div>
-                    </div>
-                    <div className="deal__bar" aria-hidden="true">
-                      <span style={{ '--w': `${width}%` }} />
+              <li key={deal.dealID} className={`deal${isBest ? ' deal--best' : ''}`}>
+                <div className="deal__main">
+                  <div className="deal__store">
+                    {icon && <img src={icon} alt="" className="deal__icon" loading="lazy" />}
+                    <div className="deal__meta">
+                      <strong className="deal__name">
+                        {store ? store.storeName : `Loja ID: ${deal.storeID}`}
+                        {isBest && deals.length > 1 && <span className="tag-best">Melhor preço</span>}
+                      </strong>
+                      <p className="deal__discount">
+                        {savings > 0 ? `Desconto de ${Math.round(savings)}%` : 'Preço cheio'}
+                      </p>
                     </div>
                   </div>
+                  <div className="deal__bar" aria-hidden="true">
+                    <span style={{ '--w': `${width}%` }} />
+                  </div>
+                </div>
 
-                  <div className="deal__stub">
-                    <div className="deal__prices">
-                      <strong className="deal__price">{formatPrice(deal.price)}</strong>
-                      {savings > 0 && <span className="deal__old">{formatPrice(deal.retailPrice)}</span>}
-                    </div>
-                    <a
-                      href={dealRedirectUrl(deal.dealID)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn btn--ink btn--sm"
-                    >
-                      Ir para Loja
-                      <ExternalIcon />
-                    </a>
+                <div className="deal__action">
+                  <div className="deal__prices">
+                    <strong className="deal__price">{formatPrice(deal.price)}</strong>
+                    {savings > 0 && <span className="deal__old">{formatPrice(deal.retailPrice)}</span>}
                   </div>
+                  <LiquidButton
+                    as="a"
+                    href={dealRedirectUrl(deal.dealID)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`btn btn--sm ${isBest ? 'btn--primary' : 'btn--secondary'}`}
+                  >
+                    Ir para Loja
+                    <ExternalIcon />
+                  </LiquidButton>
                 </div>
               </li>
             )

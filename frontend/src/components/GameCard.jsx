@@ -1,8 +1,7 @@
 import { Link } from 'react-router-dom'
 import SafeImage from './SafeImage'
 import FavoriteButton from './FavoriteButton'
-import { SparkIcon } from './Icons'
-import { formatPrice, gameImageSources, savingsAmount, storeIconUrl } from '../utils/format'
+import { formatPrice, gameImageSources, storeIconUrl } from '../utils/format'
 
 function getScoreClass(score) {
   if (score >= 75) return 'high'
@@ -10,7 +9,7 @@ function getScoreClass(score) {
   return 'low'
 }
 
-export default function GameCard({ deal, store, featured = false }) {
+export default function GameCard({ deal, store, eager = false }) {
   const metacritic = Number(deal.metacriticScore)
   const hasMetacritic = metacritic > 0
 
@@ -18,96 +17,92 @@ export default function GameCard({ deal, store, featured = false }) {
   const hasSteamPercent = deal.steamRatingPercent != null && deal.steamRatingPercent !== ''
   const steamPercent = Number(deal.steamRatingPercent)
 
-  const savings = Number(deal.savings)
-  const saved = savingsAmount(deal.normalPrice, deal.salePrice)
-  const storeIcon = storeIconUrl(store)
+  const extraOffers = Number(deal.offerCount) > 1 ? Number(deal.offerCount) - 1 : 0
 
-  // Move o brilho do ingresso junto com o ponteiro
-  const handlePointerMove = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect()
-    e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`)
-    e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`)
-  }
+  const savingsNum = Number(deal.savings)
+  const discount = Number.isFinite(savingsNum) ? Math.round(savingsNum) : 0
+  const showOldPrice = Number(deal.normalPrice) > Number(deal.salePrice)
+
+  const storeIcon = storeIconUrl(store)
+  const storeLabel = store?.storeName || (deal.storeID ? `Loja ${deal.storeID}` : 'Comparar lojas')
 
   return (
-    <div
-      className={`ticket-wrap${featured ? ' ticket-wrap--featured' : ''}`}
-      onPointerMove={handlePointerMove}
-    >
-      <Link to={`/game/${deal.gameID}`} className="ticket">
-        <div className="ticket__media">
+    <article className={`deal-card${deal.isHistoricLow ? ' deal-card--historic' : ''}`}>
+      <div className="deal-card__media-wrap">
+        <Link to={`/game/${deal.gameID}`} className="deal-card__media" tabIndex={-1} aria-hidden="true">
           <SafeImage
             sources={gameImageSources(deal.steamAppID, deal.thumb)}
-            alt={deal.title}
-            className="ticket__img"
-            eager={featured}
+            alt=""
+            className="deal-card__img"
+            eager={eager}
           />
-          {savings > 0 && (
-            <span className={`sticker${savings >= 75 ? ' sticker--hot' : ''}`}>-{Math.round(savings)}%</span>
-          )}
-          {deal.isHistoricLow && (
-            <span className="seal">
-              <SparkIcon width="12" height="12" />
-              Menor preço histórico
-            </span>
-          )}
-        </div>
+        </Link>
 
-        <div className="ticket__body">
-          <h3 className="ticket__title" title={deal.title}>
-            {deal.title}
-          </h3>
-
-          {store && (
-            <div className="ticket__store">
-              {storeIcon && <img src={storeIcon} alt="" loading="lazy" />}
-              <span>{store.storeName}</span>
-            </div>
-          )}
-
-          {(hasMetacritic || hasSteamRating) && (
-            <div className="ticket__scores">
-              {hasMetacritic && (
-                <span className={`score score--${getScoreClass(metacritic)}`} title="Nota no Metacritic">
-                  Metacritic {metacritic}
-                </span>
-              )}
-              {hasSteamRating && (
-                <span
-                  className={`score score--${hasSteamPercent ? getScoreClass(steamPercent) : 'neutral'}`}
-                  title={
-                    Number(deal.steamRatingCount) > 0
-                      ? `${deal.steamRatingCount} avaliações na Steam`
-                      : 'Avaliação na Steam'
-                  }
-                >
-                  Steam: {deal.steamRatingText}
-                  {hasSteamPercent ? ` (${steamPercent}%)` : ''}
-                </span>
-              )}
-            </div>
-          )}
-        </div>
-
-        <div className="ticket__stub">
-          <div className="ticket__price-block">
-            <span className="ticket__old">{savings > 0 ? formatPrice(deal.normalPrice) : ''}</span>
-            <span className="ticket__price">{formatPrice(deal.salePrice)}</span>
-          </div>
-          <span className="ticket__save">
-            {saved > 0 ? (
-              <>
-                Você economiza
-                <b>{formatPrice(saved)}</b>
-              </>
-            ) : (
-              <>Menor preço atual</>
-            )}
+        {discount > 0 && (
+          <span className={`deal-card__pill${deal.isHistoricLow ? ' deal-card__pill--gold' : ''}`}>
+            -{discount}%
           </span>
-        </div>
-      </Link>
+        )}
 
-      <FavoriteButton gameID={deal.gameID} title={deal.title} />
-    </div>
+        <FavoriteButton gameID={deal.gameID} title={deal.title} />
+      </div>
+
+      <div className="deal-card__body">
+        <div className="deal-card__row">
+          <h3 className="deal-card__title" title={deal.title}>
+            <Link to={`/game/${deal.gameID}`} className="deal-card__link">
+              {deal.title}
+            </Link>
+          </h3>
+          <strong className="deal-card__price">{formatPrice(deal.salePrice)}</strong>
+        </div>
+
+        {(showOldPrice || deal.isHistoricLow || hasMetacritic) && (
+          <div className="deal-card__sub">
+            <div className="deal-card__sub-left">
+              {showOldPrice && <span className="deal-card__old">{formatPrice(deal.normalPrice)}</span>}
+              {deal.isHistoricLow && <span className="historic-pill">Histórico</span>}
+            </div>
+
+            {hasMetacritic && (
+              <span className="deal-card__mc" title={`Nota ${metacritic} no Metacritic`}>
+                <span className={`score-dot score-dot--${getScoreClass(metacritic)}`} aria-hidden="true" />
+                {metacritic}
+              </span>
+            )}
+          </div>
+        )}
+
+        <div className="deal-card__footer">
+          <span className="deal-card__store" title={storeLabel}>
+            {storeIcon && <img src={storeIcon} alt="" className="deal-card__store-icon" loading="lazy" />}
+            <span className="deal-card__store-name">{storeLabel}</span>
+          </span>
+
+          {extraOffers > 0 ? (
+            <span
+              className="deal-card__extra"
+              title={`Mais ${extraOffers} ${extraOffers === 1 ? 'oferta encontrada' : 'ofertas encontradas'} nesta página — abra para comparar`}
+            >
+              +{extraOffers} {extraOffers === 1 ? 'oferta' : 'ofertas'}
+            </span>
+          ) : (
+            hasSteamRating &&
+            hasSteamPercent && (
+              <span
+                className="deal-card__extra"
+                title={
+                  Number(deal.steamRatingCount) > 0
+                    ? `${deal.steamRatingText} (${deal.steamRatingCount} avaliações na Steam)`
+                    : deal.steamRatingText
+                }
+              >
+                {steamPercent}%
+              </span>
+            )
+          )}
+        </div>
+      </div>
+    </article>
   )
 }

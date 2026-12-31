@@ -2,18 +2,18 @@
 <html lang="pt-BR">
 
 <head>
-  <link rel="icon" type="image/png" sizes="32x32" href="/favicon2.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon2.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <meta name="description"
     content="Compare preços de jogos em dezenas de lojas, veja descontos em tempo real e acompanhe seus favoritos." />
-  <meta name="theme-color" content="#0b0e22" />
+  <meta name="theme-color" content="#0a0a0a" />
   <script>
     try {
-      var t = localStorage.getItem('thoth:theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      var t = localStorage.getItem('thoth:theme') || 'dark';
       document.documentElement.dataset.theme = t;
-      if (t === 'light') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#eef0fb');
+      if (t === 'light') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f4f2ec');
     } catch (e) { }
   </script>
   <title>Thoth</title>

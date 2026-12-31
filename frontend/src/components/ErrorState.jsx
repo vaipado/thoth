@@ -1,3 +1,4 @@
+import { LiquidButton } from './LiquidButton'
 import { AlertArt } from './Icons'
 
 export default function ErrorState({ message, onRetry }) {
@@ -7,9 +8,9 @@ export default function ErrorState({ message, onRetry }) {
       <h2>Não deu para carregar</h2>
       <p>{message}</p>
       {onRetry && (
-        <button type="button" className="btn btn--primary btn--sm" onClick={onRetry}>
+        <LiquidButton className="btn btn--primary btn--sm" onClick={onRetry}>
           Tentar novamente
-        </button>
+        </LiquidButton>
       )}
     </div>
   )

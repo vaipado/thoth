@@ -24,11 +24,6 @@ export function gameImageSources(steamAppID, thumb) {
   return [steam, thumb].filter(Boolean)
 }
 
-export function savingsAmount(normalPrice, salePrice) {
-  const diff = Number(normalPrice) - Number(salePrice)
-  return Number.isFinite(diff) && diff > 0 ? diff : 0
-}
-
 /**
  * Link do botão "Ir para Loja". Passa pelo nosso backend, que resolve a URL real da oferta
  * e redireciona direto para a página do jogo na loja (sem página intermediária).

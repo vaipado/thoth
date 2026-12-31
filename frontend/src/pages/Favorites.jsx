@@ -5,6 +5,7 @@ import { useFavorites } from '../hooks/useFavorites'
 import { useStores } from '../hooks/useStores'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { gameToCard } from '../utils/format'
+import { LiquidButton } from '../components/LiquidButton'
 import GameCard from '../components/GameCard'
 import GameCardSkeleton from '../components/GameCardSkeleton'
 import ErrorState from '../components/ErrorState'
@@ -44,14 +45,13 @@ export default function Favorites() {
   const renderUnavailableButtons = () => (
     <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
       {unavailableIds.map((id) => (
-        <button
+        <LiquidButton
           key={id}
-          type="button"
           className="btn btn--secondary btn--sm"
           onClick={() => toggleFavorite(id)}
         >
           Remover {data?.[id]?.info?.title || `jogo #${id}`}
-        </button>
+        </LiquidButton>
       ))}
     </div>
   )
@@ -69,9 +69,9 @@ export default function Favorites() {
           <EmptyState
             title="Nenhum favorito ainda"
             action={
-              <Link to="/" className="btn btn--primary btn--sm">
+              <LiquidButton as={Link} to="/" className="btn btn--primary btn--sm">
                 Explorar ofertas
-              </Link>
+              </LiquidButton>
             }
           >
             Toque no coração de um jogo para acompanhar o preço dele aqui.
@@ -90,9 +90,9 @@ export default function Favorites() {
             action={
               <div style={{ display: 'grid', justifyItems: 'center', gap: 12 }}>
                 {unavailableIds.length > 0 && renderUnavailableButtons()}
-                <Link to="/" className="btn btn--primary btn--sm">
+                <LiquidButton as={Link} to="/" className="btn btn--primary btn--sm">
                   Explorar ofertas
-                </Link>
+                </LiquidButton>
               </div>
             }
           >

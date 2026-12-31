@@ -1,4 +1,4 @@
-/* Tokens de design
+/* Tokens de design — Thoth (obsidian fosco + dourado #fdd738)
    Tema escuro é o padrão; o claro vem de [data-theme="light"]. */
 :root {
   --font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, sans-serif;
@@ -9,104 +9,82 @@
   --fs-sm: 0.875rem;
   --fs-md: 1rem;
   --fs-lg: 1.25rem;
-  --fs-xl: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem);
-  --fs-hero: clamp(2.3rem, 1.4rem + 3.6vw, 4rem);
+  --fs-xl: clamp(1.5rem, 1.15rem + 1.2vw, 2.1rem);
 
   --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 22px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
   --radius-pill: 999px;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  --container: 1240px;
+  --container: 1280px;
   --nav-h: 64px;
 
-  /* Canhoto amarelo: é igual nos dois temas porque é o "papel" da etiqueta */
-  --tag: #ffd23f;
-  --tag-deep: #f5b800;
-  --tag-ink: #1b1535;
-  --hot: #ff5d73;
+  /* Cor base da marca (exatamente o dourado da logo) */
+  --gold: #fdd738;
+  --gold-hover: #ffe15e;
+  --on-gold: #111008;
 }
 
 :root,
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --bg: #0b0e22;
-  --bg-raised: #10143055;
-  --surface: #151a3a;
-  --surface-2: #1c2349;
-  --surface-hover: #202859;
-  --input: #0f1330;
+  --bg: #0a0a0a;
+  --surface: #141414;
+  --surface-2: #1c1c1a;
+  --surface-hover: #242421;
+  --input: #111110;
 
-  --line: #272f61;
-  --line-strong: #3a4585;
+  --line: #262624;
+  --line-strong: #3b3a34;
 
-  --text: #eef0fd;
-  --text-2: #aeb5de;
-  --text-3: #7f88b8;
+  --text: #f3f2ed;
+  --text-2: #a8a69e;
+  --text-3: #75736b;
 
-  --brand: #7c6cff;
-  --brand-hover: #9a8dff;
-  --brand-soft: rgba(124, 108, 255, 0.16);
-  --brand-ink: #ffffff;
+  --gold-text: #fdd738;
+  --gold-soft: rgba(253, 215, 56, 0.14);
+  --gold-line: rgba(253, 215, 56, 0.42);
 
-  --good: #35e0a1;
-  --on-good: #04251a;
-  --good-soft: rgba(53, 224, 161, 0.14);
-  --danger: #ff8a9b;
-  --danger-soft: rgba(255, 93, 115, 0.12);
+  --good: #34d399;
+  --warn: #facc15;
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.12);
 
-  --score-high: #35e0a1;
-  --score-mid: #ffd23f;
-  --score-low: #ff8a9b;
-
-  --shadow-ticket: 0 18px 30px -18px rgba(2, 4, 20, 0.9), 0 2px 0 rgba(255, 255, 255, 0.03) inset;
-  --shadow-pop: 0 24px 60px -20px rgba(2, 4, 24, 0.85);
-  --nav-bg: rgba(11, 14, 34, 0.78);
-  --hero-glow-a: rgba(124, 108, 255, 0.38);
-  --hero-glow-b: rgba(255, 210, 63, 0.14);
-  --dots: rgba(174, 181, 222, 0.16);
+  --nav-bg: rgba(10, 10, 10, 0.86);
+  --shadow-card: 0 12px 28px -18px rgba(0, 0, 0, 0.9);
+  --shadow-pop: 0 24px 60px -24px rgba(0, 0, 0, 0.92);
 }
 
 :root[data-theme='light'] {
   color-scheme: light;
 
-  --bg: #eef0fb;
-  --bg-raised: #ffffff88;
+  --bg: #f4f2ec;
   --surface: #ffffff;
-  --surface-2: #f4f5fd;
-  --surface-hover: #eceefb;
+  --surface-2: #ece9e0;
+  --surface-hover: #e4e0d5;
   --input: #ffffff;
 
-  --line: #d8dcf1;
-  --line-strong: #b9bfe6;
+  --line: #dedad0;
+  --line-strong: #c4bfb2;
 
-  --text: #14173a;
-  --text-2: #4c5380;
-  --text-3: #737ba5;
+  --text: #14130f;
+  --text-2: #4f4c43;
+  --text-3: #736f64;
 
-  --brand: #5b49f5;
-  --brand-hover: #4938d6;
-  --brand-soft: rgba(91, 73, 245, 0.1);
-  --brand-ink: #ffffff;
+  --gold-text: #856800;
+  --gold-soft: rgba(253, 215, 56, 0.24);
+  --gold-line: rgba(133, 104, 0, 0.38);
 
   --good: #0a8f63;
-  --on-good: #ffffff;
-  --good-soft: rgba(10, 143, 99, 0.12);
-  --danger: #d6294a;
-  --danger-soft: rgba(214, 41, 74, 0.09);
+  --warn: #a36b00;
+  --danger: #c92a2a;
+  --danger-soft: rgba(201, 42, 42, 0.09);
 
-  --score-high: #0a8f63;
-  --score-mid: #a36b00;
-  --score-low: #d6294a;
-
-  --shadow-ticket: 0 16px 26px -18px rgba(40, 46, 110, 0.5);
-  --shadow-pop: 0 24px 50px -22px rgba(40, 46, 110, 0.45);
-  --nav-bg: rgba(238, 240, 251, 0.82);
-  --hero-glow-a: rgba(91, 73, 245, 0.22);
-  --hero-glow-b: rgba(255, 210, 63, 0.35);
-  --dots: rgba(76, 83, 128, 0.16);
+  --nav-bg: rgba(244, 242, 236, 0.88);
+  --shadow-card: 0 10px 24px -18px rgba(20, 19, 15, 0.28);
+  --shadow-pop: 0 20px 44px -22px rgba(20, 19, 15, 0.28);
 }

@@ -3,17 +3,26 @@ import api from '../services/api';
 import { useRequest } from '../hooks/useRequest';
 import { useStores } from '../hooks/useStores';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { LiquidWord } from '../components/LiquidWord';
+import { LiquidButton } from '../components/LiquidButton';
 import GameCard from '../components/GameCard';
 import GameCardSkeleton from '../components/GameCardSkeleton';
-import SearchBar from '../components/SearchBar';
-import FilterBar from '../components/FilterBar';
 import Pagination from '../components/Pagination';
 import ErrorState from '../components/ErrorState';
 import EmptyState from '../components/EmptyState';
-import FeaturedDeal from '../components/FeaturedDeal';
 
 const DEFAULT_SORT = 'Deal Rating';
 const PAGE_SIZE = 60;
+const FEATURED_COUNT = 5;
+
+const SORT_LABELS = {
+  Price: 'Menor preço',
+  Savings: 'Maior desconto',
+  Metacritic: 'Nota Metacritic',
+  Reviews: 'Avaliações dos usuários',
+  Release: 'Lançamento mais recente',
+  Title: 'Ordem alfabética',
+};
 
 // Resultado de /games?title= convertido para o formato do GameCard.
 const searchResultToCard = (game) => ({
@@ -26,6 +35,24 @@ const searchResultToCard = (game) => ({
   normalPrice: game.cheapest,
   savings: 0,
 });
+
+// /deals retorna uma linha por oferta (loja), não por jogo.
+// Agrupa por gameID mantendo a posição original no ranking e sempre a oferta mais barata.
+function dedupeDealsByGame(deals) {
+  const byGame = new Map();
+  for (const deal of deals) {
+    const key = String(deal.gameID);
+    const current = byGame.get(key);
+    if (!current) {
+      byGame.set(key, { ...deal, offerCount: 1 });
+      continue;
+    }
+    const offerCount = current.offerCount + 1;
+    const best = Number(deal.salePrice) < Number(current.salePrice) ? deal : current;
+    byGame.set(key, { ...best, offerCount });
+  }
+  return [...byGame.values()];
+}
 
 export default function Home() {
   // Busca, filtros e página vivem na URL: dá para compartilhar, favoritar e usar o botão "voltar".
@@ -44,18 +71,21 @@ export default function Home() {
   );
 
   useDocumentTitle(q ? `Busca: ${q}` : null);
-  const { stores, storesMap } = useStores();
+  const { storesMap } = useStores();
 
   const { data, error, loading, reload } = useRequest(
     async (signal) => {
       if (q) {
         const response = await api.get('/games', { params: { title: q }, signal });
-        return { items: response.data.map(searchResultToCard), totalPages: 1 };
+        const mapped = response.data.map(searchResultToCard);
+        return { items: mapped, rawCount: mapped.length, totalPages: 1 };
       }
       const query = Object.fromEntries(Object.entries(filters).filter(([, value]) => value !== ''));
       const response = await api.get('/deals', { params: { ...query, pageNumber: page }, signal });
+      const rawItems = response.data;
       return {
-        items: response.data,
+        items: dedupeDealsByGame(rawItems),
+        rawCount: rawItems.length,
         totalPages: Number(response.headers['x-total-pages']) || null,
       };
     },
@@ -72,8 +102,7 @@ export default function Home() {
     setParams(Object.fromEntries(clean));
   };
 
-  const handleSearch = (term) => update({ q: term });
-  const handleFilterChange = (name, value) => update({ ...filters, [name]: value });
+  const handleClearFilter = (name) => update({ ...filters, [name]: '' });
   const handleReset = () => update({});
   const handlePageChange = (newPage) => {
     update({ ...filters, page: newPage });
@@ -81,71 +110,55 @@ export default function Home() {
   };
 
   const items = data?.items ?? [];
+  const rawCount = data?.rawCount ?? items.length;
+  const groupedOffers = Math.max(0, rawCount - items.length);
 
-  // Sem busca, filtros ou paginação, a home abre com o hero e uma oferta em destaque.
+  // Na home limpa (sem busca, filtros ou paginação), exibe o hero editorial e divide em duas seções.
   const showHero = !q && !hasActiveFilters && page === 0;
-  const featured = showHero && !loading && !error ? items[0] : null;
-  const gridItems = featured ? items.slice(1) : items;
+  const featuredItems = showHero ? items.slice(0, FEATURED_COUNT) : [];
+  const moreItems = showHero ? items.slice(FEATURED_COUNT) : items;
 
-  const quickFilters = [
-    { label: 'Até US$ 5', patch: { upperPrice: '5' } },
-    { label: 'Maior desconto', patch: { sortBy: 'Savings' } },
-    { label: 'Só jogos AAA', patch: { AAA: '1' } },
-  ];
+  const activeTags = !q && hasActiveFilters
+    ? [
+        filters.storeID && {
+          key: 'storeID',
+          label: storesMap[filters.storeID]?.storeName || `Loja ${filters.storeID}`,
+        },
+        filters.upperPrice && {
+          key: 'upperPrice',
+          label: `Até US$ ${filters.upperPrice}`,
+        },
+        filters.sortBy !== DEFAULT_SORT && {
+          key: 'sortBy',
+          label: SORT_LABELS[filters.sortBy] || filters.sortBy,
+        },
+        filters.AAA && {
+          key: 'AAA',
+          label: 'Apenas AAA',
+        },
+      ].filter(Boolean)
+    : [];
+
+  const resultsText = q
+    ? `${items.length} ${items.length === 1 ? 'jogo encontrado' : 'jogos encontrados'}`
+    : groupedOffers > 0
+      ? `${items.length} ${items.length === 1 ? 'jogo único' : 'jogos únicos'} nesta página (${rawCount} ofertas agrupadas)`
+      : `${items.length} ${items.length === 1 ? 'oferta' : 'ofertas'} nesta página`;
 
   return (
     <section>
-      {showHero ? (
-        <div className="hero">
+      {showHero && (
+        <header className="hero">
           <div className="hero__grid">
-            <div>
-              <h1 className="hero__title" data-reveal style={{ '--i': 0 }}>
-                O menor preço do jogo que você quer
-              </h1>
-              <p className="hero__lead" data-reveal style={{ '--i': 1 }}>
-                Comparamos dezenas de lojas e mostramos onde cada jogo está mais barato agora.
-              </p>
-              <div className="hero__search" data-reveal style={{ '--i': 2 }}>
-                <SearchBar key={q} initialValue={q} onSearch={handleSearch} />
-              </div>
-              <div className="hero__quick" data-reveal style={{ '--i': 3 }}>
-                <span className="hero__quick-label">Atalhos:</span>
-                {quickFilters.map(({ label, patch }) => (
-                  <button
-                    key={label}
-                    type="button"
-                    className="chip"
-                    onClick={() => update({ ...filters, ...patch })}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
+            <div className="hero__copy">
+              <LiquidWord text="THOTH" className="hero__title" style={{ '--i': 0 }} />
             </div>
 
-            {featured ? (
-              <FeaturedDeal deal={featured} store={featured.storeID ? storesMap[featured.storeID] : null} />
-            ) : (
-              <div className="hero__ticket" aria-hidden="true">
-                <GameCardSkeleton />
-              </div>
-            )}
+            <div className="hero__emblem" data-reveal style={{ '--i': 1 }} aria-hidden="true">
+              <img src="/logo-thoth2.png" alt="" className="hero__emblem-img" />
+            </div>
           </div>
-        </div>
-      ) : (
-        <div className="compact-head">
-          <SearchBar key={q} initialValue={q} onSearch={handleSearch} onClear={q ? handleReset : undefined} />
-        </div>
-      )}
-
-      {!q && (
-        <FilterBar
-          filters={filters}
-          stores={stores}
-          onFilterChange={handleFilterChange}
-          onReset={handleReset}
-          hasActiveFilters={hasActiveFilters}
-        />
+        </header>
       )}
 
       {q && (
@@ -153,38 +166,118 @@ export default function Home() {
           <span>
             Exibindo resultados para: <strong>“{q}”</strong>
           </span>
-          <button type="button" className="btn btn--secondary btn--sm" onClick={handleReset}>
+          <LiquidButton className="btn btn--secondary btn--sm" onClick={handleReset}>
             Voltar para ofertas em destaque
-          </button>
+          </LiquidButton>
+        </div>
+      )}
+
+      {activeTags.length > 0 && (
+        <div className="active-filters" aria-label="Filtros ativos">
+          {activeTags.map((tag) => (
+            <LiquidButton
+              key={tag.key}
+              className="active-chip"
+              onClick={() => handleClearFilter(tag.key)}
+              title={`Remover filtro: ${tag.label}`}
+            >
+              <span>{tag.label}</span>
+              <span className="active-chip__x" aria-hidden="true">×</span>
+            </LiquidButton>
+          ))}
+          <LiquidButton className="active-filters__clear" onClick={handleReset}>
+            Limpar tudo
+          </LiquidButton>
         </div>
       )}
 
       {error ? (
         <ErrorState message={error} onRetry={reload} />
       ) : loading ? (
-        <div className="deals-grid" aria-busy="true" aria-label="Carregando ofertas">
-          {Array.from({ length: showHero ? 11 : 12 }).map((_, index) => (
-            <GameCardSkeleton key={index} />
-          ))}
+        <div className="deals-section" aria-busy="true" aria-label="Carregando ofertas">
+          {showHero && <h2 className="deals-section__title">Ofertas em destaque</h2>}
+          <div className="deals-grid">
+            {Array.from({ length: showHero ? FEATURED_COUNT : 10 }).map((_, index) => (
+              <GameCardSkeleton key={index} />
+            ))}
+          </div>
+          {showHero && (
+            <>
+              <h2 className="deals-section__title">Mais ofertas</h2>
+              <div className="deals-grid">
+                {Array.from({ length: 10 }).map((_, index) => (
+                  <GameCardSkeleton key={index} />
+                ))}
+              </div>
+            </>
+          )}
         </div>
       ) : items.length === 0 ? (
         <EmptyState
           title={q ? 'Nenhum jogo encontrado' : 'Nenhuma oferta com esses critérios'}
           action={
-            <button type="button" className="btn btn--secondary btn--sm" onClick={handleReset}>
+            <LiquidButton className="btn btn--secondary btn--sm" onClick={handleReset}>
               Ver todas as ofertas
-            </button>
+            </LiquidButton>
           }
         >
-          {q ? `Não achamos resultados para “${q}”. Confira a grafia ou tente um nome mais curto.` : 'Tente aumentar o preço máximo ou escolher outra loja.'}
+          {q
+            ? `Não achamos resultados para “${q}”. Confira a grafia ou tente um nome mais curto.`
+            : 'Tente aumentar o preço máximo ou escolher outra loja.'}
         </EmptyState>
+      ) : showHero ? (
+        <>
+          <div className="deals-section">
+            <div className="deals-section__head">
+              <h2 className="deals-section__title">Ofertas em destaque</h2>
+              <span className="deals-section__meta">Valores em dólar (US$)</span>
+            </div>
+            <div className="deals-grid">
+              {featuredItems.map((deal, index) => (
+                <GameCard
+                  key={deal.dealID || deal.gameID}
+                  deal={deal}
+                  store={deal.storeID ? storesMap[deal.storeID] : null}
+                  eager={index < FEATURED_COUNT}
+                />
+              ))}
+            </div>
+          </div>
+
+          {moreItems.length > 0 && (
+            <div className="deals-section">
+              <div className="deals-section__head">
+                <h2 className="deals-section__title">Mais ofertas</h2>
+                <p className="results-count" role="status">
+                  {resultsText}
+                </p>
+              </div>
+              <div className="deals-grid">
+                {moreItems.map((deal) => (
+                  <GameCard
+                    key={deal.dealID || deal.gameID}
+                    deal={deal}
+                    store={deal.storeID ? storesMap[deal.storeID] : null}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+
+          <Pagination
+            page={page}
+            totalPages={data.totalPages}
+            hasNext={rawCount >= PAGE_SIZE}
+            onChange={handlePageChange}
+          />
+        </>
       ) : (
         <>
           <p className="results-count" role="status">
-            {q ? `${items.length} jogo(s) encontrado(s)` : `${items.length} ofertas nesta página`}
+            {resultsText}
           </p>
           <div className="deals-grid">
-            {gridItems.map((deal) => (
+            {moreItems.map((deal) => (
               <GameCard
                 key={deal.dealID || deal.gameID}
                 deal={deal}
@@ -197,7 +290,7 @@ export default function Home() {
             <Pagination
               page={page}
               totalPages={data.totalPages}
-              hasNext={items.length >= PAGE_SIZE}
+              hasNext={rawCount >= PAGE_SIZE}
               onChange={handlePageChange}
             />
           )}

@@ -1,3 +1,4 @@
+import { LiquidButton } from './LiquidButton'
 import { ChevronLeftIcon, ChevronRightIcon } from './Icons'
 
 export default function Pagination({ page, totalPages, hasNext, onChange }) {
@@ -6,18 +7,26 @@ export default function Pagination({ page, totalPages, hasNext, onChange }) {
   return (
     <nav className="pagination" aria-label="Paginação">
       <div className="pagination__row">
-        <button type="button" className="btn btn--secondary" disabled={page === 0} onClick={() => onChange(page - 1)}>
+        <LiquidButton
+          className="btn btn--secondary"
+          disabled={page === 0}
+          onClick={() => onChange(page - 1)}
+        >
           <ChevronLeftIcon />
           Anterior
-        </button>
+        </LiquidButton>
         <span className="pagination__label" aria-live="polite">
           Página {page + 1}
           {totalPages ? ` de ${totalPages}` : ''}
         </span>
-        <button type="button" className="btn btn--secondary" disabled={!canNext} onClick={() => onChange(page + 1)}>
+        <LiquidButton
+          className="btn btn--secondary"
+          disabled={!canNext}
+          onClick={() => onChange(page + 1)}
+        >
           Próxima
           <ChevronRightIcon />
-        </button>
+        </LiquidButton>
       </div>
       {totalPages > 1 && (
         <div className="pagination__bar" aria-hidden="true">

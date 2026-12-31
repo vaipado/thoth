@@ -8,7 +8,7 @@ export function useTheme() {
   const toggle = useCallback(() => {
     const next = theme === 'dark' ? 'light' : 'dark'
     document.documentElement.dataset.theme = next
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'dark' ? '#0b0e22' : '#eef0fb')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'dark' ? '#0a0a0a' : '#f4f2ec')
     try {
       localStorage.setItem(STORAGE_KEY, next)
     } catch {

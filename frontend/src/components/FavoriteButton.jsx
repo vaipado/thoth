@@ -1,4 +1,5 @@
 import { useFavorites } from '../hooks/useFavorites'
+import { LiquidButton } from './LiquidButton'
 import { HeartIcon } from './Icons'
 
 export default function FavoriteButton({ gameID, title, variant = 'card' }) {
@@ -7,8 +8,7 @@ export default function FavoriteButton({ gameID, title, variant = 'card' }) {
   const label = active ? `Remover ${title} dos favoritos` : `Adicionar ${title} aos favoritos`
 
   return (
-    <button
-      type="button"
+    <LiquidButton
       className={`fav-btn fav-btn--${variant}${active ? ' is-active' : ''}`}
       aria-pressed={active}
       aria-label={label}
@@ -17,6 +17,6 @@ export default function FavoriteButton({ gameID, title, variant = 'card' }) {
     >
       <HeartIcon />
       {variant === 'hero' && <span>{active ? 'Nos favoritos' : 'Favoritar'}</span>}
-    </button>
+    </LiquidButton>
   )
 }
