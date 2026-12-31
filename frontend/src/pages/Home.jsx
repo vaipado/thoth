@@ -10,6 +10,7 @@ import GameCardSkeleton from '../components/GameCardSkeleton';
 import Pagination from '../components/Pagination';
 import ErrorState from '../components/ErrorState';
 import EmptyState from '../components/EmptyState';
+import { ThothRing } from '../components/ThothRing';
 
 const DEFAULT_SORT = 'Deal Rating';
 const PAGE_SIZE = 60;
@@ -154,8 +155,8 @@ export default function Home() {
               <LiquidWord text="THOTH" className="hero__title" style={{ '--i': 0 }} />
             </div>
 
-            <div className="hero__emblem" data-reveal style={{ '--i': 1 }} aria-hidden="true">
-              <img src="/logo-thoth2.png" alt="" className="hero__emblem-img" />
+            <div className="hero__emblem" data-reveal style={{ '--i': 1 }}>
+              <ThothRing imageSrc="/logo-thoth2.png" alt="Logo Thoth" />
             </div>
           </div>
         </header>
