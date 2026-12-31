@@ -11,6 +11,7 @@ import { HeartIcon, MoonIcon, SunIcon } from './components/Icons'
 import { useFavorites } from './hooks/useFavorites'
 import { useStores } from './hooks/useStores'
 import { useTheme } from './hooks/useTheme'
+import { useHideOnScroll } from './hooks/useHideOnScroll'
 
 const DEFAULT_SORT = 'Deal Rating'
 
@@ -38,6 +39,7 @@ function Navbar() {
   const { favorites } = useFavorites()
   const { theme, toggle } = useTheme()
   const { stores } = useStores()
+  const hidden = useHideOnScroll()
   const navigate = useNavigate()
   const location = useLocation()
   const [params, setParams] = useSearchParams()
@@ -124,12 +126,9 @@ function Navbar() {
   }
 
   return (
-    <header ref={headerRef} className="navbar">
+    <header ref={headerRef} className={`navbar${hidden ? ' is-hidden' : ''}`}>
       <div className="navbar__inner">
         <Link to="/" className="brand" aria-label="Thoth — Início" onClick={closeAll}>
-          <span className="brand__name">Thoth</span>
-          <span className="brand__sep" aria-hidden="true">/</span>
-          <span className="brand__sub">Comparador de Jogos</span>
         </Link>
 
         <div className="navbar__actions">
