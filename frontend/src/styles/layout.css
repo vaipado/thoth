@@ -112,7 +112,8 @@
   width: 36px;
   height: 36px;
   padding: 0;
-  border: 1px solid transparent;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 50%;
   color: var(--gold-text);
   text-decoration: none;
@@ -129,7 +130,7 @@
 
 .nav-heart.is-active {
   background: var(--gold-soft);
-  border-color: var(--gold-line);
+  border-color: var(--gold);
 }
 
 /* ----- Popover de filtros ancorado ao botão ----- */
@@ -394,4 +395,21 @@
 .navbar__inner {
   position: relative;
   /* mantenha o restante das propriedades atuais */
+}
+/* ----- Navbar some ao descer e volta ao subir ----- */
+.navbar {
+  transition:
+    transform 0.9s cubic-bezier(0.45, 0, 0.25, 1),
+    opacity 0.9s ease;
+}
+
+.navbar.is-hidden:not(:has(.search-expand.is-open, .filter-popover.is-open, :focus-visible)) {
+  transform: translateY(-100%);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar {
+    transition-duration: 0.9s !important;
+  }
 }
