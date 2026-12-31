@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { CloseIcon, SearchIcon } from './Icons'
+import { LiquidButton } from './LiquidButton'
 
 export default function SearchBar({
   initialValue = '',
@@ -105,9 +106,8 @@ export default function SearchBar({
       onSubmit={handleSubmit}
       onKeyDown={handleKeyDown}
     >
-      <button
+      <LiquidButton
         ref={toggleRef}
-        type="button"
         className="search-expand__toggle"
         aria-label={open ? 'Executar pesquisa' : hasQuery ? `Editar busca: ${initialValue}` : 'Buscar jogo'}
         title={open ? 'Buscar' : 'Buscar jogo'}
@@ -117,7 +117,7 @@ export default function SearchBar({
         onClick={handleToggleClick}
       >
         <SearchIcon width="17" height="17" />
-      </button>
+      </LiquidButton>
 
       <input
         ref={inputRef}
@@ -133,8 +133,7 @@ export default function SearchBar({
         disabled={disabled}
       />
 
-      <button
-        type="button"
+      <LiquidButton
         className="search-expand__clear"
         aria-label={query ? 'Limpar pesquisa' : 'Fechar pesquisa'}
         title={query ? 'Limpar' : 'Fechar (Esc)'}
@@ -143,7 +142,7 @@ export default function SearchBar({
         onClick={handleClearOrClose}
       >
         <CloseIcon width="14" height="14" />
-      </button>
+      </LiquidButton>
     </form>
   )
 }
